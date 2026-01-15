@@ -1,7 +1,17 @@
 package main
 
-import "fmt"
+import (
+	"log/slog"
+
+	"github.com/DevKayoS/go-notePad/internal/api"
+)
 
 func main() {
-	fmt.Println("Project is running")
+	r := api.SetupAPI()
+
+	if err := r.Run(":1234"); err != nil {
+		slog.Error("Failed to run API: ", err)
+	}
+
+	slog.Info("API is running")
 }
