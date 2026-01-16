@@ -9,7 +9,7 @@ import (
 func main() {
 	r := api.SetupAPI()
 
-	if err := r.Run(":1234"); err != nil {
+	if err := r.Run(":3100"); err != nil {
 		slog.Error("Failed to run API: ", err)
 	}
 
