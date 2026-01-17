@@ -1,15 +1,50 @@
 package services
 
-type NoteServices struct{}
+import (
+	"context"
+
+	"github.com/DevKayoS/go-notePad/internal/errors"
+	"github.com/DevKayoS/go-notePad/internal/store/pgstore"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+type NoteServices struct {
+	repository NotepadRepository
+}
 
 type CreateRequest struct {
 	Title   string `json:"title"`
 	Content string `json:"content"`
 }
 
-func NewNoteService() *NoteServices {
-	return &NoteServices{}
+type NotepadRepository interface {
+	CreateNote(ctx context.Context, arg pgstore.CreateNoteParams) (int64, error)
 }
 
-func (ns *NoteServices) Create(body CreateRequest) {
+func NewNoteService(pool *pgxpool.Pool) *NoteServices {
+	return &NoteServices{repository: pgstore.New(pool)}
+}
+
+func (ns *NoteServices) Create(ctx context.Context, body CreateRequest) error {
+	if body.Title == "" {
+		return errors.BadRequest("Title can not be empty")
+	}
+
+	if len(body.Title) <= 3 {
+		return errors.BadRequest("Title is very short")
+	}
+
+	if len(body.Title) >= 500 {
+		return errors.BadRequest("Title is too long")
+	}
+
+	_, err := ns.repository.CreateNote(ctx, pgstore.CreateNoteParams{
+		Title:   body.Title,
+		Content: body.Content,
+	})
+	if err != nil {
+		return errors.Internal("something went wrong", err)
+	}
+
+	return nil
 }

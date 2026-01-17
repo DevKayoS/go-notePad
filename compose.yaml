@@ -4,5 +4,29 @@ services:
       context: .
       dockerfile: Dockerfile
     ports:
-      - "3100:3100"
+      - ${NOTEPAD_APP_PORT:-3100}:3100
+    environment:
+      - NOTEPAD_APP_PORT=${NOTEPAD_APP_PORT}
+      - NOTEPAD_DB_PORT=${NOTEPAD_DB_PORT}
+      - NOTEPAD_DB_USER=${NOTEPAD_DB_USER}
+      - NOTEPAD_DB_PASSWORD=${NOTEPAD_DB_PASSWORD}
+      - NOTEPAD_DB_HOST=db
+
     restart: unless-stopped
+
+  db:
+    image: postgres:latest
+    restart: unless-stopped
+    ports:
+      - ${NOTEPAD_DB_PORT:-5432}:5432
+    environment:
+      POSTGRES_USER: ${NOTEPAD_DB_USER}
+      POSTGRES_PASSWORD: ${NOTEPAD_DB_PASSWORD}
+      POSTGRES_DB: ${NOTEPAD_DB_NAME}
+
+    volumes:
+      - db:/var/lib/postgresql
+
+volumes:
+  db:
+    driver: local
