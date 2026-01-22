@@ -12,20 +12,21 @@ type NoteServices struct {
 	repository NotepadRepository
 }
 
-type CreateRequest struct {
+type NoteCreateRequest struct {
 	Title   string `json:"title"`
 	Content string `json:"content"`
 }
 
 type NotepadRepository interface {
 	CreateNote(ctx context.Context, arg pgstore.CreateNoteParams) (int64, error)
+	ListNotes(ctx context.Context) ([]pgstore.Notepad, error)
 }
 
 func NewNoteService(pool *pgxpool.Pool) *NoteServices {
 	return &NoteServices{repository: pgstore.New(pool)}
 }
 
-func (ns *NoteServices) Create(ctx context.Context, body CreateRequest) error {
+func (ns *NoteServices) Create(ctx context.Context, body NoteCreateRequest) error {
 	if body.Title == "" {
 		return errors.BadRequest("Title can not be empty")
 	}
@@ -47,4 +48,13 @@ func (ns *NoteServices) Create(ctx context.Context, body CreateRequest) error {
 	}
 
 	return nil
+}
+
+func (ns *NoteServices) List(ctx context.Context) ([]pgstore.Notepad, error) {
+	notePads, err := ns.repository.ListNotes(ctx)
+	if err != nil {
+		return nil, errors.Internal("something went wrong", err)
+	}
+
+	return notePads, nil
 }

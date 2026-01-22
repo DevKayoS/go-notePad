@@ -27,6 +27,23 @@ func (q *Queries) CreateNote(ctx context.Context, arg CreateNoteParams) (int64, 
 	return id, err
 }
 
+const getNoteById = `-- name: GetNoteById :one
+SELECT id, title, content, created_at FROM notepad
+WHERE id = $1
+`
+
+func (q *Queries) GetNoteById(ctx context.Context, id int64) (Notepad, error) {
+	row := q.db.QueryRow(ctx, getNoteById, id)
+	var i Notepad
+	err := row.Scan(
+		&i.ID,
+		&i.Title,
+		&i.Content,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const listNotes = `-- name: ListNotes :many
 SELECT id, title, content, created_at FROM notepad
 ORDER BY 1 DESC
