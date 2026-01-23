@@ -2,30 +2,38 @@ services:
   app:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile # ← Com 'D' maiúsculo
     ports:
       - ${NOTEPAD_APP_PORT:-3100}:3100
     environment:
       - NOTEPAD_APP_PORT=${NOTEPAD_APP_PORT}
-      - NOTEPAD_DB_PORT=${NOTEPAD_DB_PORT}
+      - NOTEPAD_DB_HOST=db
+      - NOTEPAD_DB_PORT=5432 # ← SEMPRE 5432 entre containers!
       - NOTEPAD_DB_USER=${NOTEPAD_DB_USER}
       - NOTEPAD_DB_PASSWORD=${NOTEPAD_DB_PASSWORD}
-      - NOTEPAD_DB_HOST=db
-
+      - NOTEPAD_DB_NAME=${NOTEPAD_DB_NAME}
+      - NOTEPAD_DB_SSLMODE=${NOTEPAD_DB_SSLMODE}
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
 
   db:
-    image: postgres:latest
+    image: postgres:16-alpine
     restart: unless-stopped
     ports:
-      - ${NOTEPAD_DB_PORT:-5432}:5432
+      - ${NOTEPAD_DB_PORT:-5432}:5432 # ← Isso mapeia: host:5433 -> container:5432
     environment:
-      POSTGRES_USER: ${NOTEPAD_DB_USER}
+      POSTGRES_USER: ${NOTEPAD_DB_USER} # ← POSTGRES em maiúsculo!
       POSTGRES_PASSWORD: ${NOTEPAD_DB_PASSWORD}
       POSTGRES_DB: ${NOTEPAD_DB_NAME}
-
     volumes:
-      - db:/var/lib/postgresql
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${NOTEPAD_DB_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
 volumes:
   db:

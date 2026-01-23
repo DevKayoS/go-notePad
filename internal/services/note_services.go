@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"log/slog"
 
 	"github.com/DevKayoS/go-notePad/internal/errors"
 	"github.com/DevKayoS/go-notePad/internal/store/pgstore"
@@ -32,7 +33,7 @@ func (ns *NoteServices) Create(ctx context.Context, body NoteCreateRequest) erro
 	}
 
 	if len(body.Title) <= 3 {
-		return errors.BadRequest("Title is very short")
+		return errors.BadRequest("Title is too short")
 	}
 
 	if len(body.Title) >= 500 {
@@ -53,6 +54,7 @@ func (ns *NoteServices) Create(ctx context.Context, body NoteCreateRequest) erro
 func (ns *NoteServices) List(ctx context.Context) ([]pgstore.Notepad, error) {
 	notePads, err := ns.repository.ListNotes(ctx)
 	if err != nil {
+		slog.Error("[NoteServices.list]: algo deu errado", err)
 		return nil, errors.Internal("something went wrong", err)
 	}
 
