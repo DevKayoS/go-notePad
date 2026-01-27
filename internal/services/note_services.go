@@ -21,6 +21,7 @@ type NoteCreateRequest struct {
 type NotepadRepository interface {
 	CreateNote(ctx context.Context, arg pgstore.CreateNoteParams) (int64, error)
 	ListNotes(ctx context.Context) ([]pgstore.Notepad, error)
+	GetNoteById(ctx context.Context, id int64) (pgstore.Notepad, error)
 }
 
 func NewNoteService(pool *pgxpool.Pool) *NoteServices {
